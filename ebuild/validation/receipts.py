@@ -199,6 +199,10 @@ def validate_receipts(
     by_gate: Dict[str, Any] = {}
     for gate in gates:
         if isinstance(gate, dict) and isinstance(gate.get("gate"), str):
+            # The last entry used to win, so a FAIL could be hidden by a
+            # later PASS for the same gate.
+            if gate["gate"] in by_gate:
+                reasons.append(f"gate {gate['gate']} is declared twice")
             by_gate[gate["gate"]] = gate
     for name in GATES:
         gate = by_gate.get(name)
