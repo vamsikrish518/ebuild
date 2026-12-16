@@ -317,8 +317,11 @@ class ImageBuilder:
                 "  macOS: brew install squashfs"
             )
 
+        # -all-root: the build host's owner describes the host, not the target
+        # (as in _target_member for tar). Without it /etc/shadow and every
+        # binary belong to the build user's uid on the device.
         cmd = ["mksquashfs", str(rootfs_dir), str(output),
-               "-noappend", "-comp", "zstd"]
+               "-noappend", "-all-root", "-comp", "zstd"]
         result = subprocess.run(cmd, capture_output=True)
         if result.returncode != 0:
             raise ImageError(
